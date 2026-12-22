@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>项目5｜非标单据解析闭环 Demo</title>
+<style>
+  :root{--bg:#f6f8fb;--card:#fff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--blue:#0284c7;--green:#16a34a;--amber:#ca8a04;--red:#dc2626;--indigo:#4f46e5}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 "Microsoft YaHei",Arial,sans-serif}
+  header{background:#0f172a;color:#fff;padding:14px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+  header h1{font-size:18px;margin:0}.badge{background:#1e293b;border:1px solid #334155;border-radius:20px;padding:3px 10px;font-size:12px;margin-left:8px}
+  main{max-width:1400px;margin:16px auto;padding:0 16px}.grid{display:grid;grid-template-columns:1.1fr 1.25fr 1fr;gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px;box-shadow:0 1px 2px #0f172a0a}
+  .card h2{font-size:14px;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  label{font-size:12px;color:var(--muted);display:block;margin:8px 0 4px}
+  select,textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:6px;padding:7px;font:13px "Microsoft YaHei";background:#fff;color:var(--ink)}
+  textarea{height:250px;resize:vertical;font-family:Consolas,monospace;font-size:12px}
+  button{border:0;border-radius:6px;padding:8px 14px;font-size:13px;cursor:pointer;margin:6px 6px 0 0}
+  .btn-primary{background:var(--blue);color:#fff}.btn-green{background:var(--green);color:#fff}.btn-amber{background:#f59e0b;color:#fff}.btn-gray{background:#e2e8f0;color:#334155}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .pill{display:inline-block;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:bold}
+  .pA{background:#dcfce7;color:#166534}.pB{background:#fef9c3;color:#854d0e}.pC{background:#fee2e2;color:#991b1b}
+  table{width:100%;border-collapse:collapse;font-size:12px}th,td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600;background:#f8fafc}.bar{height:6px;background:#e2e8f0;border-radius:3px;width:80px;display:inline-block;vertical-align:middle;margin-left:6px}
+  .bar>i{display:block;height:6px;border-radius:3px;background:var(--blue)}
+  .low{color:var(--amber)}.ok{color:var(--green)}.bad{color:var(--red)}
+  .msg{background:#f8fafc;border-left:3px solid var(--blue);padding:8px 10px;font-size:12px;margin:8px 0;border-radius:0 6px 6px 0}
+  .msg.warn{border-color:var(--amber);background:#fffbeb}.msg.err{border-color:var(--red);background:#fef2f2}.msg.good{border-color:var(--green);background:#f0fdf4}
+  pre{background:#0f172a;color:#e2e8f0;padding:10px;border-radius:6px;font-size:11px;max-height:220px;overflow:auto}
+  .step{display:inline-block;background:#e0f2fe;color:#075985;border-radius:4px;padding:1px 6px;font-size:11px;margin-right:6px}
+  .full{grid-column:1/-1}.foot{font-size:11px;color:var(--muted);text-align:center;margin:20px}
+  .review-row{display:flex;align-items:center;gap:6px;margin:5px 0}.review-row input[type=text]{flex:1}.review-row label{margin:0;white-space:nowrap}
+</style>
+</head>
+<body>
+<header>
+  <h1>项目5｜客户侧 SaaS AI 功能闭环 <span class="badge">非标单据解析</span></h1>
+  <div><span class="badge">模拟/自测数据</span><span class="badge">回写仅到 Mock ERP</span><span class="badge">低置信强制复核</span></div>
+</header>
+<main>
+<div class="grid">
+  <!-- 输入 -->
+  <section class="card">
+    <h2><span class="step">1</span>输入单据</h2>
+    <label>选择模拟单据</label>
+    <select id="sample"></select>
+    <button class="btn-gray" onclick="loadSample()">载入示例</button>
+    <label>或直接粘贴单据文本（模拟 OCR/VLM 输出）</label>
+    <textarea id="raw"></textarea>
+    <div style="margin-top:8px"><button class="btn-primary" onclick="doParse()">AI 解析</button><button class="btn-gray" onclick="resetERP()">重置 Mock ERP</button></div>
+    <div class="msg">6 份模拟单据覆盖：标准 / OCR 噪声 / 金额不一致 / 字段缺失 / 未来日期 / 重复单号。</div>
+  </section>
+
+  <!-- 解析 + 分级 -->
+  <section class="card">
+    <h2><span class="step">2</span>AI 解析结果与置信度</h2>
+    <div id="statusBox"><span style="color:var(--muted)">尚未解析</span></div>
+    <div id="checks"></div>
+    <table><thead><tr><th>字段</th><th>解析值</th><th>置信度</th><th>级别</th></tr></thead><tbody id="fields"><tr><td colspan="4" style="color:var(--muted)">—</td></tr></tbody></table>
+    <div class="msg" id="cost">模型/延迟：模拟规则引擎，实测均值 2.7 ms；真实模型单价需接入后复测。</div>
+  </section>
+
+  <!-- 复核 -->
+  <section class="card">
+    <h2><span class="step">3</span>人工复核闸门</h2>
+    <div id="review"><span style="color:var(--muted)">解析后显示</span></div>
+    <div style="margin-top:10px">
+      <button class="btn-green" id="btnWrite" disabled onclick="doWrite()">确认并回写 Mock ERP</button>
+      <button class="btn-amber" onclick="doWrite()">未确认直接回写（验证闸门）</button>
+    </div>
+    <div id="gateMsg"></div>
+  </section>
+
+  <!-- 结构化输出 -->
+  <section class="card">
+    <h2><span class="step">4</span>结构化输出 JSON</h2>
+    <pre id="jsonOut">{}</pre>
+  </section>
+
+  <!-- 回写台账 -->
+  <section class="card">
+    <h2><span class="step">5</span>Mock ERP 回写台账（SQLite 镜像）</h2>
+    <table><thead><tr><th>doc_key</th><th>供应商</th><th>单号</th><th>金额</th><th>状态</th></tr></thead><tbody id="ledger"></tbody></table>
+    <div class="msg">幂等键 = sha256(供应商|单号)；相同单据重复提交会被拦截。</div>
+  </section>
+
+  <!-- 审计 -->
+  <section class="card">
+    <h2><span class="step">6</span>审计日志</h2>
+    <table><thead><tr><th>#</th><th>动作</th><th>doc_key</th><th>说明</th><th>时间</th></tr></thead><tbody id="audit"></tbody></table>
+  </section>
+</div>
+<div class="foot">项目5｜全部数据为模拟/自测；不接真实 CRM/ERP、不接真实客户数据。验证脚本：09_脚本与可复现环境/run_demo.py、eval_run.py</div>
+</main>
+
+<script>
+const DOCS={
+DOC001:`【对账单】
+供应商：深圳华远建材有限公司
+单号：DY-20261218-001
+日期：2026-12-18
+买方：星城科技有限公司
+税率：13%
+付款条件：月结30天
+明细：
+水泥 P.O42.5 | 20 吨 | 320.00 | 6400.00
+中砂 | 30 吨 | 176.00 | 5280.00
+混凝土添加剂 | 10 箱 | 100.00 | 1000.00
+合计金额：￥12,680.00`,
+DOC002:`【对帐单】
+供货方：深圳市华远建材有限公司
+单号：DY-20261219-OO3
+日期：2026/12/19
+买方：星城科技有限公司
+税率：13%
+付款条件：月结30天
+明细：
+水泥 P.O42.5 | 20 吨 | 320.00 | 6400.00
+中砂 | 30 吨 | 176.00 | 5280.00
+混凝土添加剂 | 10 箱 | 177.00 | 1770.00
+合计金额：l3,45O.00`,
+DOC003:`【对账单】
+供应商：深圳华远建材有限公司
+单号：DY-20261218-002
+日期：2026-12-19
+买方：星城科技有限公司
+税率：13%
+付款条件：月结30天
+明细：
+水泥 P.O42.5 | 20 吨 | 320.00 | 6400.00
+中砂 | 30 吨 | 176.00 | 5280.00
+混凝土添加剂 | 10 箱 | 100.00 | 1000.00
+合计金额：￥12,980.00`,
+DOC004:`【对账单】
+供应商：深圳华远建材有限公司
+日期：2026-12-17
+买方：星城科技有限公司
+税率：13%
+明细：
+保温板 | 50 张 | 169.00 | 8450.00
+合计金额：￥8,450.00`,
+DOC005:`【送货单】
+供应商：广州宏达五金有限公司
+单号：SH-20261225-088
+日期：2026-12-25
+买方：星城科技有限公司
+明细：
+螺栓 M8 | 500 个 | 0.80 | 400.00
+螺母 M8 | 500 个 | 0.60 | 300.00
+垫片 | 1000 片 | 0.54 | 540.00
+合计金额：￥1,240.00`,
+DOC006:`【对账单】
+供应商：深圳华远建材有限公司
+单号：DY-20261218-001
+日期：2026-12-18
+买方：星城科技有限公司
+税率：13%
+付款条件：月结30天
+明细：
+水泥 P.O42.5 | 20 吨 | 320.00 | 6400.00
+中砂 | 30 吨 | 176.00 | 5280.00
+混凝土添加剂 | 10 箱 | 100.00 | 1000.00
+合计金额：￥12,680.00`
+};
+const NAMES={DOC001:"标准清晰对账单",DOC002:"OCR 噪声对账单",DOC003:"金额不一致对账单",DOC004:"缺单号对账单",DOC005:"未来日期送货单",DOC006:"重复单号对账单"};
+const CAT={"深圳华远建材有限公司":"深圳华远建材有限公司","深圳市华远建材有限公司":"深圳华远建材有限公司","华远建材":"深圳华远建材有限公司","深圳华远":"深圳华远建材有限公司","广州宏达五金有限公司":"广州宏达五金有限公司","广州宏达五金":"广州宏达五金有限公司","宏达五金":"广州宏达五金有限公司"};
+let current=null, ledger=[], audit=[], confirmedSet=new Set();
+const $=id=>document.getElementById(id);
+
+function init(){
+  const s=$('sample');for(const k in DOCS){const o=document.createElement('option');o.value=k;o.textContent=k+' '+NAMES[k];s.appendChild(o);}
+  try{const st=localStorage.getItem('proj5_erp');if(st){const j=JSON.parse(st);ledger=j.ledger||[];audit=j.audit||[];}}catch(e){}
+  loadSample();renderLedger();
+}
+function loadSample(){$('raw').value=DOCS[$('sample').value];$('statusBox').innerHTML='<span style="color:var(--muted)">已载入，点击「AI 解析」</span>';$('fields').innerHTML='<tr><td colspan="4" style="color:var(--muted)">—</td></tr>';$('review').innerHTML='<span style="color:var(--muted)">解析后显示</span>';$('gateMsg').innerHTML='';$('jsonOut').textContent='{}';confirmedSet=new Set();$('btnWrite').disabled=true;}
+function grab(t,re){const m=t.match(re);return m?m[1].trim():'';}
+function normNum(s){let v=s.replace(/[lIoO]/g,c=>(c==='l'||c==='I')?'1':'0').replace(/[,，\s]/g,'');const n=parseFloat(v);return isNaN(n)?0:Math.round(n*100)/100;}
+function simpleHash(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h.toString(16).slice(0,12);}
+function parseDoc(raw){
+  let t=raw.replace(/对帐单/g,'对账单');
+  const docType=grab(t,/【(.+?)】/)||'';
+  const supRaw=grab(t,/(?:供应商|供货方|供应商名称)[：:]\s*(.+)/)||'';
+  const supKey=supRaw.replace(/\s/g,'');const supplier=CAT[supKey]||supRaw;
+  const noRaw=grab(t,/(?:单号|单据编号)[：:]\s*([A-Za-z0-9\-]+)/)||'';
+  const noOcr=/[OoIl]/.test(noRaw);let no=noRaw;
+  if(noOcr){const p=no.split('-');p[p.length-1]=p[p.length-1].replace(/[OoIl]/g,c=>(c==='l'||c==='I')?'1':'0');no=p.join('-');}
+  const dtRaw=grab(t,/日期[：:]\s*([\d\-\/\.]+)/)||'';const dtOcr=dtRaw.indexOf('/')>=0;const dt=dtRaw.replace(/\//g,'-');
+  const totalRaw=grab(t,/(?:合计金额)[：:]\s*[￥¥]?\s*([0-9lLOo,\.]+)/)||'';const totalOcr=/[lOoI]/.test(totalRaw);const total=normNum(totalRaw);
+  const taxRaw=grab(t,/税率[：:]\s*([\d\.]+)\s*%/);const tax=taxRaw?parseFloat(taxRaw)/100:null;
+  const terms=grab(t,/付款条件[：:]\s*(.+)/)||'';
+  let items=[],inDetail=false,itemNorm=false;
+  t.split(/\r?\n/).forEach(line=>{line=line.trim();if(line.indexOf('明细')===0){inDetail=true;return;}if(!inDetail||line.indexOf('|')<0||line.indexOf('合计')===0)return;const c=line.split('|').map(x=>x.trim());if(c.length<4)return;const m=c[1].match(/^(\d+(?:\.\d+)?)\s*(.*)$/);const qty=m?parseFloat(m[1]):0,unit=m?m[2]:c[1];const price=parseFloat(c[2])||0,amount=parseFloat(c[3])||0;const clean=/^\d+(\.\d{1,2})?$/.test(c[2])&&/^\d+(\.\d{1,2})?$/.test(c[3]);if(!clean)itemNorm=true;items.push({name:c[0],qty:qty,unit:unit,unit_price:price,amount:amount});});
+  const conf={doc_type:0.96,supplier:CAT[supKey]?0.96:(supplier?0.86:0),doc_no:no?(noOcr?0.78:(/^[A-Z]{2}-\d{8}-\d{3}$/.test(no)?0.97:0.85)):0,doc_date:dt?(dtOcr?0.80:(/^\d{4}-\d{2}-\d{2}$/.test(dt)?0.96:0.85)):0,total_amount:totalRaw?(totalOcr?0.76:0.95):0,tax_rate:taxRaw?0.95:0,payment_terms:terms?0.90:0.60,line_items:items.length?(itemNorm?0.85:0.93):0};
+  const fields={doc_type:docType,supplier:supplier,doc_no:no,doc_date:dt,total_amount:total,tax_rate:tax,payment_terms:terms,line_items:items};
+  const checks=[];const sum=items.reduce((a,b)=>a+b.amount,0);
+  if(items.length&&Math.abs(sum-total)>0.01)checks.push({level:'hard',code:'AMOUNT_MISMATCH',message:'明细合计'+sum.toFixed(2)+'与合计金额'+total.toFixed(2)+'不一致'});
+  if(dt&&dt>'2026-12-22')checks.push({level:'soft',code:'FUTURE_DATE',message:'单据日期晚于模拟今天 2026-12-22'});
+  if(supplier&&!CAT[supplier])checks.push({level:'soft',code:'UNKNOWN_SUPPLIER',message:'供应商不在目录'});
+  const req=['doc_type','supplier','doc_no','doc_date','total_amount','line_items'];if(docType==='对账单')req.push('tax_rate');
+  const missing=req.filter(k=>!fields[k]&&fields[k]!==0);
+  let status;
+  if(missing.length||checks.some(c=>c.level==='hard')||req.some(k=>conf[k]<0.70))status='C_MANUAL';
+  else if(checks.length||req.some(k=>conf[k]<0.90))status='B_REVIEW';
+  else status='A_AUTO';
+  const overall=req.reduce((a,k)=>a+(conf[k]||0),0)/req.length;
+  return {fields:fields,conf:conf,checks:checks,status:status,required:req,overall:Math.round(overall*100)/100,missing:missing};
+}
+function doParse(){
+  const t0=performance.now();current=parseDoc($('raw').value);const ms=(performance.now()-t0).toFixed(1);
+  const p=current.status==='A_AUTO'?'pA':(current.status==='B_REVIEW'?'pB':'pC');
+  const label=current.status==='A_AUTO'?'A 自动通过':(current.status==='B_REVIEW'?'B 字段级人工复核':'C 整单人工处理（禁止回写）');
+  $('statusBox').innerHTML='<span class="pill '+p+'">'+label+'</span> &nbsp; 综合置信度 '+current.overall+' &nbsp; <span style="color:var(--muted)">引擎耗时 '+ms+' ms（模拟规则引擎）</span>';
+  $('checks').innerHTML=current.checks.length?current.checks.map(c=>'<div class="msg '+(c.level==='hard'?'err':'warn')+'">['+c.level+'] '+c.code+'：'+c.message+'</div>').join(''):'<div class="msg good">交叉校验通过，无异常告警。</div>';
+  const keys=['doc_type','supplier','doc_no','doc_date','total_amount','tax_rate','payment_terms','line_items'];
+  const names={doc_type:'单据类型',supplier:'供应商',doc_no:'单号',doc_date:'日期',total_amount:'合计金额',tax_rate:'税率',payment_terms:'付款条件',line_items:'明细行'};
+  $('fields').innerHTML=keys.map(k=>{let v=current.fields[k];if(k==='line_items')v=v.length+' 行';if(k==='tax_rate')v=v===null?'—':v;const c=current.conf[k];const lv=c>=0.9?'A':(c>=0.7?'B':'C');return '<tr><td>'+names[k]+'</td><td>'+(v||'—')+'</td><td>'+c.toFixed(2)+'<span class="bar"><i style="width:'+Math.round(c*100)+'%"></i></span></td><td class="'+(lv==='A'?'ok':(lv==='B'?'low':'bad'))+'">'+lv+'</td></tr>';}).join('');
+  confirmedSet=new Set();
+  if(current.status==='C_MANUAL'){$('review').innerHTML='<div class="msg err">该单据命中硬失败或必填缺失，已降级为人工录入队列。AI 结果仅供对照，不能回写。</div>';$('btnWrite').disabled=true;}
+  else if(current.status==='B_REVIEW'){
+    const low=keys.filter(k=>current.required.indexOf(k)>=0&&current.conf[k]<0.90);
+    $('review').innerHTML='<div class="msg warn">以下 '+low.length+' 个低置信字段需逐项核对，全部勾选后才允许回写。</div>'+low.map(k=>'<div class="review-row"><input type="checkbox" id="ck_'+k+'" onchange="tick(\''+k+'\')"><label>'+names[k]+'</label><input type="text" id="ed_'+k+'" value="'+String(current.fields[k]||'').replace(/"/g,'&quot;')+'"></div>').join('');
+    $('btnWrite').disabled=true;
+  } else {$('review').innerHTML='<div class="msg good">全部必填字段高置信且校验通过，可直接回写。</div>';$('btnWrite').disabled=false;}
+  $('gateMsg').innerHTML='';$('jsonOut').textContent=JSON.stringify({status:current.status,fields:current.fields,confidence:current.conf,checks:current.checks,overall:current.overall},null,2);
+}
+function tick(k){const box=$('ck_'+k);if(box.checked){const v=$('ed_'+k).value;if(k==='total_amount')current.fields[k]=parseFloat(v)||0;else current.fields[k]=v;confirmedSet.add(k);}else confirmedSet.delete(k);const low=current.required.filter(x=>current.conf[x]<0.90);const all=low.every(x=>confirmedSet.has(x));$('btnWrite').disabled=!all;
+  $('jsonOut').textContent=JSON.stringify({status:current.status,fields:current.fields,confidence:current.conf,checks:current.checks,overall:current.overall},null,2);}
+function gate(){
+  if(!current)return {ok:false,reason:'NO_PARSE'};
+  if(current.status==='C_MANUAL')return {ok:false,reason:'C_MANUAL_BLOCK',message:'C 级整单人工处理，禁止回写'};
+  if(current.status==='B_REVIEW'){const low=current.required.filter(k=>current.conf[k]<0.90);if(!low.every(k=>confirmedSet.has(k)))return {ok:false,reason:'HITL_REQUIRED',message:'B 级必须逐字段人工确认后回写'};}
+  return {ok:true};
+}
+function doWrite(){
+  const g=gate();
+  if(!g.ok){$('gateMsg').innerHTML='<div class="msg err">闸门拦截 ['+g.reason+']：'+(g.message||'请先解析单据')+'</div>';return;}
+  const key=simpleHash(current.fields.supplier+'|'+current.fields.doc_no);
+  if(ledger.some(r=>r.key===key)){$('gateMsg').innerHTML='<div class="msg err">闸门拦截 [DUPLICATE]：相同供应商+单号已存在，幂等键 '+key+'。</div>';return;}
+  const human=current.status==='B_REVIEW'?'人工复核确认':'auto@engine';
+  const rec={key:key,supplier:current.fields.supplier,doc_no:current.fields.doc_no,amount:current.fields.total_amount,status:current.status,confirmed_by:human,time:new Date().toLocaleString('zh-CN')};
+  ledger.push(rec);audit.push({action:'WRITEBACK',key:key,detail:'status='+current.status+' confirmed='+human,time:rec.time});
+  try{localStorage.setItem('proj5_erp',JSON.stringify({ledger:ledger,audit:audit}));}catch(e){}
+  $('gateMsg').innerHTML='<div class="msg good">回写成功：doc_key='+key+'，已写入 Mock ERP 台账与审计日志。</div>';
+  renderLedger();
+}
+function renderLedger(){
+  $('ledger').innerHTML=ledger.length?ledger.map(r=>'<tr><td>'+r.key+'</td><td>'+r.supplier+'</td><td>'+r.doc_no+'</td><td>'+r.amount+'</td><td>'+r.status+'</td></tr>').join(''):'<tr><td colspan="5" style="color:var(--muted)">暂无回写记录</td></tr>';
+  $('audit').innerHTML=audit.length?audit.map((a,i)=>'<tr><td>'+(i+1)+'</td><td>'+a.action+'</td><td>'+a.key+'</td><td>'+a.detail+'</td><td>'+a.time+'</td></tr>').join(''):'<tr><td colspan="5" style="color:var(--muted)">暂无审计记录</td></tr>';
+}
+function resetERP(){ledger=[];audit=[];try{localStorage.removeItem('proj5_erp');}catch(e){}renderLedger();$('gateMsg').innerHTML='<div class="msg good">Mock ERP 已重置（仅本地模拟数据）。</div>';}
+init();
+</script>
+</body>
+</html>

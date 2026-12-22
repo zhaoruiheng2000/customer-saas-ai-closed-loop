@@ -1,0 +1,82 @@
+{
+  "generated_at": "2026-12-22T21:56:18",
+  "note": "本地模拟ERP状态；非真实业务系统",
+  "documents": [
+    {
+      "doc_key": "0bc0463f4971d8b5",
+      "supplier": "深圳华远建材有限公司",
+      "doc_no": "DY-20261218-001",
+      "doc_type": "对账单",
+      "total": 12680.0,
+      "status": "A_AUTO",
+      "payload": "{\"doc_type\": \"对账单\", \"supplier\": \"深圳华远建材有限公司\", \"doc_no\": \"DY-20261218-001\", \"doc_date\": \"2026-12-18\", \"total_amount\": 12680.0, \"tax_rate\": 0.13, \"payment_terms\": \"月结30天\", \"line_items\": [{\"name\": \"水泥 P.O42.5\", \"qty\": 20.0, \"unit\": \"吨\", \"unit_price\": 320.0, \"amount\": 6400.0}, {\"name\": \"中砂\", \"qty\": 30.0, \"unit\": \"吨\", \"unit_price\": 176.0, \"amount\": 5280.0}, {\"name\": \"混凝土添加剂\", \"qty\": 10.0, \"unit\": \"箱\", \"unit_price\": 100.0, \"amount\": 1000.0}]}",
+      "created_at": "2026-12-22T21:56:18"
+    },
+    {
+      "doc_key": "ed99d00e757e9fcd",
+      "supplier": "深圳华远建材有限公司",
+      "doc_no": "DY-20261219-003",
+      "doc_type": "对账单",
+      "total": 13450.0,
+      "status": "B_REVIEW",
+      "payload": "{\"doc_type\": \"对账单\", \"supplier\": \"深圳华远建材有限公司\", \"doc_no\": \"DY-20261219-003\", \"doc_date\": \"2026-12-19\", \"total_amount\": 13450.0, \"tax_rate\": 0.13, \"payment_terms\": \"月结30天\", \"line_items\": [{\"name\": \"水泥 P.O42.5\", \"qty\": 20.0, \"unit\": \"吨\", \"unit_price\": 320.0, \"amount\": 6400.0}, {\"name\": \"中砂\", \"qty\": 30.0, \"unit\": \"吨\", \"unit_price\": 176.0, \"amount\": 5280.0}, {\"name\": \"混凝土添加剂\", \"qty\": 10.0, \"unit\": \"箱\", \"unit_price\": 177.0, \"amount\": 1770.0}]}",
+      "created_at": "2026-12-22T21:56:18"
+    },
+    {
+      "doc_key": "cee77ad5edb325ec",
+      "supplier": "广州宏达五金有限公司",
+      "doc_no": "SH-20261225-088",
+      "doc_type": "送货单",
+      "total": 1240.0,
+      "status": "B_REVIEW",
+      "payload": "{\"doc_type\": \"送货单\", \"supplier\": \"广州宏达五金有限公司\", \"doc_no\": \"SH-20261225-088\", \"doc_date\": \"2026-12-25\", \"total_amount\": 1240.0, \"tax_rate\": null, \"payment_terms\": \"\", \"line_items\": [{\"name\": \"螺栓 M8\", \"qty\": 500.0, \"unit\": \"个\", \"unit_price\": 0.8, \"amount\": 400.0}, {\"name\": \"螺母 M8\", \"qty\": 500.0, \"unit\": \"个\", \"unit_price\": 0.6, \"amount\": 300.0}, {\"name\": \"垫片\", \"qty\": 1000.0, \"unit\": \"片\", \"unit_price\": 0.54, \"amount\": 540.0}]}",
+      "created_at": "2026-12-22T21:56:18"
+    }
+  ],
+  "writebacks": [
+    {
+      "id": 43,
+      "doc_key": "0bc0463f4971d8b5",
+      "amount": 12680.0,
+      "confirmed_by": "auto@engine",
+      "created_at": "2026-12-22T21:56:18"
+    },
+    {
+      "id": 44,
+      "doc_key": "ed99d00e757e9fcd",
+      "amount": 13450.0,
+      "confirmed_by": "human@review",
+      "created_at": "2026-12-22T21:56:18"
+    },
+    {
+      "id": 45,
+      "doc_key": "cee77ad5edb325ec",
+      "amount": 1240.0,
+      "confirmed_by": "human@review",
+      "created_at": "2026-12-22T21:56:18"
+    }
+  ],
+  "audit": [
+    {
+      "id": 43,
+      "action": "WRITEBACK",
+      "doc_key": "0bc0463f4971d8b5",
+      "detail": "status=A_AUTO confirmed=False",
+      "created_at": "2026-12-22T21:56:18"
+    },
+    {
+      "id": 44,
+      "action": "WRITEBACK",
+      "doc_key": "ed99d00e757e9fcd",
+      "detail": "status=B_REVIEW confirmed=True",
+      "created_at": "2026-12-22T21:56:18"
+    },
+    {
+      "id": 45,
+      "action": "WRITEBACK",
+      "doc_key": "cee77ad5edb325ec",
+      "detail": "status=B_REVIEW confirmed=True",
+      "created_at": "2026-12-22T21:56:18"
+    }
+  ]
+}

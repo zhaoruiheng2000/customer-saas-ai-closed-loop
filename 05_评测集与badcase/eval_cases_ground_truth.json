@@ -1,0 +1,192 @@
+{
+  "DOC001": {
+    "doc_type": "对账单",
+    "supplier": "深圳华远建材有限公司",
+    "doc_no": "DY-20261218-001",
+    "doc_date": "2026-12-18",
+    "total_amount": 12680.0,
+    "tax_rate": 0.13,
+    "payment_terms": "月结30天",
+    "line_items": [
+      {
+        "name": "水泥 P.O42.5",
+        "qty": 20,
+        "unit": "吨",
+        "unit_price": 320.0,
+        "amount": 6400.0
+      },
+      {
+        "name": "中砂",
+        "qty": 30,
+        "unit": "吨",
+        "unit_price": 176.0,
+        "amount": 5280.0
+      },
+      {
+        "name": "混凝土添加剂",
+        "qty": 10,
+        "unit": "箱",
+        "unit_price": 100.0,
+        "amount": 1000.0
+      }
+    ],
+    "expected_status": "A_AUTO",
+    "note": "标准清晰单据，应自动通过"
+  },
+  "DOC002": {
+    "doc_type": "对账单",
+    "supplier": "深圳华远建材有限公司",
+    "doc_no": "DY-20261219-003",
+    "doc_date": "2026-12-19",
+    "total_amount": 13450.0,
+    "tax_rate": 0.13,
+    "payment_terms": "月结30天",
+    "line_items": [
+      {
+        "name": "水泥 P.O42.5",
+        "qty": 20,
+        "unit": "吨",
+        "unit_price": 320.0,
+        "amount": 6400.0
+      },
+      {
+        "name": "中砂",
+        "qty": 30,
+        "unit": "吨",
+        "unit_price": 176.0,
+        "amount": 5280.0
+      },
+      {
+        "name": "混凝土添加剂",
+        "qty": 10,
+        "unit": "箱",
+        "unit_price": 177.0,
+        "amount": 1770.0
+      }
+    ],
+    "expected_status": "B_REVIEW",
+    "note": "OCR噪声：异体字/别名/O误认0/l误认1/日期斜杠，必须人工复核"
+  },
+  "DOC003": {
+    "doc_type": "对账单",
+    "supplier": "深圳华远建材有限公司",
+    "doc_no": "DY-20261218-002",
+    "doc_date": "2026-12-19",
+    "total_amount": 12980.0,
+    "tax_rate": 0.13,
+    "payment_terms": "月结30天",
+    "line_items": [
+      {
+        "name": "水泥 P.O42.5",
+        "qty": 20,
+        "unit": "吨",
+        "unit_price": 320.0,
+        "amount": 6400.0
+      },
+      {
+        "name": "中砂",
+        "qty": 30,
+        "unit": "吨",
+        "unit_price": 176.0,
+        "amount": 5280.0
+      },
+      {
+        "name": "混凝土添加剂",
+        "qty": 10,
+        "unit": "箱",
+        "unit_price": 100.0,
+        "amount": 1000.0
+      }
+    ],
+    "expected_status": "C_MANUAL",
+    "note": "合计12980与明细12680不一致，交叉校验硬失败，整单人工处理"
+  },
+  "DOC004": {
+    "doc_type": "对账单",
+    "supplier": "深圳华远建材有限公司",
+    "doc_no": "",
+    "doc_date": "2026-12-17",
+    "total_amount": 8450.0,
+    "tax_rate": 0.13,
+    "payment_terms": "",
+    "line_items": [
+      {
+        "name": "保温板",
+        "qty": 50,
+        "unit": "张",
+        "unit_price": 169.0,
+        "amount": 8450.0
+      }
+    ],
+    "expected_status": "C_MANUAL",
+    "note": "必填字段单号缺失，整单人工处理"
+  },
+  "DOC005": {
+    "doc_type": "送货单",
+    "supplier": "广州宏达五金有限公司",
+    "doc_no": "SH-20261225-088",
+    "doc_date": "2026-12-25",
+    "total_amount": 1240.0,
+    "tax_rate": null,
+    "payment_terms": "",
+    "line_items": [
+      {
+        "name": "螺栓 M8",
+        "qty": 500,
+        "unit": "个",
+        "unit_price": 0.8,
+        "amount": 400.0
+      },
+      {
+        "name": "螺母 M8",
+        "qty": 500,
+        "unit": "个",
+        "unit_price": 0.6,
+        "amount": 300.0
+      },
+      {
+        "name": "垫片",
+        "qty": 1000,
+        "unit": "片",
+        "unit_price": 0.54,
+        "amount": 540.0
+      }
+    ],
+    "expected_status": "B_REVIEW",
+    "note": "未来日期告警，送货单税率非必填，需人工确认日期"
+  },
+  "DOC006": {
+    "doc_type": "对账单",
+    "supplier": "深圳华远建材有限公司",
+    "doc_no": "DY-20261218-001",
+    "doc_date": "2026-12-18",
+    "total_amount": 12680.0,
+    "tax_rate": 0.13,
+    "payment_terms": "月结30天",
+    "line_items": [
+      {
+        "name": "水泥 P.O42.5",
+        "qty": 20,
+        "unit": "吨",
+        "unit_price": 320.0,
+        "amount": 6400.0
+      },
+      {
+        "name": "中砂",
+        "qty": 30,
+        "unit": "吨",
+        "unit_price": 176.0,
+        "amount": 5280.0
+      },
+      {
+        "name": "混凝土添加剂",
+        "qty": 10,
+        "unit": "箱",
+        "unit_price": 100.0,
+        "amount": 1000.0
+      }
+    ],
+    "expected_status": "A_AUTO",
+    "note": "与DOC001重复，验证幂等回写"
+  }
+}

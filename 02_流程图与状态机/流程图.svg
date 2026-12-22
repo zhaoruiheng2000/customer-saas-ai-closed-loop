@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 660" width="900" height="660" font-family="Microsoft YaHei, Arial, sans-serif">
+  <rect width="900" height="660" fill="#ffffff"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <g font-size="13" fill="#0f172a" text-anchor="middle">
+    <rect x="310" y="20" width="280" height="42" rx="8" fill="#e0f2fe" stroke="#0284c7"/>
+    <text x="450" y="46">输入：上传 / 粘贴非标单据文本</text>
+
+    <rect x="310" y="92" width="280" height="42" rx="8" fill="#f1f5f9" stroke="#64748b"/>
+    <text x="450" y="118">模拟 OCR / VLM 输出文本</text>
+
+    <rect x="310" y="164" width="280" height="42" rx="8" fill="#f1f5f9" stroke="#64748b"/>
+    <text x="450" y="190">AI 解析：字段抽取 + 归一化</text>
+
+    <rect x="310" y="236" width="280" height="42" rx="8" fill="#f1f5f9" stroke="#64748b"/>
+    <text x="450" y="262">交叉校验 + 字段置信度计算</text>
+
+    <path d="M450 278 L450 306" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <polygon points="450,306 560,330 450,354 340,330" fill="#fef3c7" stroke="#d97706"/>
+    <text x="450" y="334">级别判定</text>
+
+    <rect x="40" y="410" width="230" height="52" rx="8" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="155" y="432">A_AUTO（≥0.90）</text><text x="155" y="450" font-size="11">直接生成结构化 JSON</text>
+
+    <rect x="335" y="410" width="230" height="52" rx="8" fill="#fef9c3" stroke="#ca8a04"/>
+    <text x="450" y="432">B_REVIEW（0.70–0.89）</text><text x="450" y="450" font-size="11">字段级人工复核</text>
+
+    <rect x="630" y="410" width="230" height="52" rx="8" fill="#fee2e2" stroke="#dc2626"/>
+    <text x="745" y="432">C_MANUAL（&lt;0.70 / 硬失败）</text><text x="745" y="450" font-size="11">整单人工录入，禁止回写</text>
+
+    <rect x="335" y="500" width="230" height="42" rx="8" fill="#e0e7ff" stroke="#4f46e5"/>
+    <text x="450" y="526">幂等键检查（供应商+单号）</text>
+
+    <rect x="335" y="580" width="230" height="42" rx="8" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="450" y="606">回写 Mock ERP + 审计日志</text>
+
+    <rect x="630" y="500" width="230" height="42" rx="8" fill="#fee2e2" stroke="#dc2626"/>
+    <text x="745" y="526">DUPLICATE 幂等拦截</text>
+
+    <rect x="630" y="580" width="230" height="42" rx="8" fill="#f1f5f9" stroke="#64748b"/>
+    <text x="745" y="606">保留原始文本快照</text>
+
+    <g stroke="#475569" stroke-width="1.6" fill="none" marker-end="url(#arrow)">
+      <path d="M450 62 L450 92"/>
+      <path d="M450 134 L450 164"/>
+      <path d="M450 206 L450 236"/>
+      <path d="M340 330 L155 330 L155 410"/>
+      <path d="M450 354 L450 410"/>
+      <path d="M560 330 L745 330 L745 410"/>
+      <path d="M155 462 L155 540 L335 521"/>
+      <path d="M450 462 L450 500"/>
+      <path d="M450 542 L450 580"/>
+      <path d="M565 521 L745 500"/>
+      <path d="M745 462 L745 580"/>
+    </g>
+    <g font-size="11" fill="#475569">
+      <text x="200" y="325">A 级</text><text x="470" y="395">B 级（确认后）</text><text x="650" y="325">C 级</text>
+    </g>
+  </g>
+</svg>

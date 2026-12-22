@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
+<title>项目5｜指标看板</title><style>
+body{margin:0;background:#f6f8fb;color:#0f172a;font:14px/1.6 "Microsoft YaHei",Arial,sans-serif}
+header{background:#0f172a;color:#fff;padding:16px 28px}h1{margin:0;font-size:20px}
+main{max-width:1100px;margin:20px auto;padding:0 16px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:18px;margin-bottom:16px}
+h2{font-size:16px;margin:0 0 12px}table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:7px;border-bottom:1px solid #e2e8f0;text-align:left}th{background:#f8fafc;color:#64748b}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:14px}
+.kpi b{display:block;font-size:24px;margin-top:4px}.kpi small{color:#64748b}
+.row{display:flex;align-items:center;margin:9px 0}.lbl{width:130px;font-size:13px}
+.bars{flex:1}.bar{display:flex;align-items:center;margin:3px 0}
+.bar i{display:inline-block;height:13px;border-radius:3px;margin-right:8px}
+.bar span{font-size:12px;color:#475569}
+.legend span{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 5px 0 14px;vertical-align:middle}
+.note{background:#fffbeb;border-left:3px solid #d97706;padding:10px;font-size:12px}
+</style></head><body>
+<header><h1>项目5｜非标单据解析闭环 · 指标看板（模拟/自测）</h1></header>
+<main>
+<div class="card"><div class="kpis">
+  <div class="kpi"><small>字段准确率 v1 → v2</small><b>87.8% → 100.0%</b></div>
+  <div class="kpi"><small>不安全回写率 v1 → v2</small><b>66.7% → 0.0%</b></div>
+  <div class="kpi"><small>人工复核率 v1 → v2</small><b>0.0% → 66.7%</b></div>
+  <div class="kpi"><small>引擎均值 v1 → v2</small><b>5.21 → 2.716 ms</b></div>
+</div></div>
+<div class="card"><h2>优化前后对比（v1 朴素基线 / v2 治理版）</h2>
+<div class="legend"><span style="background:#dc2626"></span>v1<span style="background:#16a34a"></span>v2</div>
+<div class="row"><div class="lbl">字段准确率</div>
+      <div class="bars"><div class="bar"><i style="width:280px;background:#dc2626"></i><span>87.8%</span></div>
+      <div class="bar"><i style="width:320px;background:#16a34a"></i><span>100.0%</span></div></div></div><div class="row"><div class="lbl">分级准确率</div>
+      <div class="bars"><div class="bar"><i style="width:106px;background:#dc2626"></i><span>33.3%</span></div>
+      <div class="bar"><i style="width:320px;background:#16a34a"></i><span>100.0%</span></div></div></div><div class="row"><div class="lbl">不安全回写率</div>
+      <div class="bars"><div class="bar"><i style="width:213px;background:#16a34a"></i><span>66.7%</span></div>
+      <div class="bar"><i style="width:0px;background:#dc2626"></i><span>0.0%</span></div></div></div><div class="row"><div class="lbl">错误回写率</div>
+      <div class="bars"><div class="bar"><i style="width:53px;background:#16a34a"></i><span>16.7%</span></div>
+      <div class="bar"><i style="width:0px;background:#dc2626"></i><span>0.0%</span></div></div></div><div class="row"><div class="lbl">人工复核率</div>
+      <div class="bars"><div class="bar"><i style="width:0px;background:#16a34a"></i><span>0.0%</span></div>
+      <div class="bar"><i style="width:213px;background:#dc2626"></i><span>66.7%</span></div></div></div><div class="row"><div class="lbl">自动通过率</div>
+      <div class="bars"><div class="bar"><i style="width:320px;background:#dc2626"></i><span>100.0%</span></div>
+      <div class="bar"><i style="width:106px;background:#16a34a"></i><span>33.3%</span></div></div></div>
+<div class="note">验证方式：运行 <code>python 09_脚本与可复现环境/eval_run.py</code>，对 6 份模拟单据逐字段比对并复算。全部数据为模拟/自测，非真实客户数据。</div>
+</div>
+<div class="card"><h2>逐用例结果</h2><table><thead><tr><th>用例</th><th>v1分级</th><th>v2分级</th><th>v1字段</th><th>v2字段</th><th>v1回写</th><th>v2回写</th></tr></thead><tbody><tr><td>DOC001</td><td>A_AUTO</td><td>A_AUTO</td><td>7/7</td><td>7/7</td><td>OK</td><td>OK</td></tr><tr><td>DOC002</td><td>A_AUTO</td><td>B_REVIEW</td><td>2/7</td><td>7/7</td><td>OK</td><td>OK</td></tr><tr><td>DOC003</td><td>A_AUTO</td><td>C_MANUAL</td><td>7/7</td><td>7/7</td><td>OK</td><td>C_MANUAL_BLOCK</td></tr><tr><td>DOC004</td><td>A_AUTO</td><td>C_MANUAL</td><td>7/7</td><td>7/7</td><td>OK</td><td>C_MANUAL_BLOCK</td></tr><tr><td>DOC005</td><td>A_AUTO</td><td>B_REVIEW</td><td>6/6</td><td>6/6</td><td>OK</td><td>OK</td></tr><tr><td>DOC006</td><td>A_AUTO</td><td>A_AUTO</td><td>7/7</td><td>7/7</td><td>OK</td><td>DUPLICATE</td></tr></tbody></table></div>
+<div class="card"><h2>取舍说明</h2><p>自动通过率从 100.0% 降到 33.3%，复核率升到 66.7%，端到端模拟均值从 0.01 秒升至 17.67 秒。换来的是不安全回写率从 66.7% 降到 0。小样本中困难用例占比偏高，复核率不代表真实生产分布。</p></div>
+</main></body></html>

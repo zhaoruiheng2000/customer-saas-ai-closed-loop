@@ -1,0 +1,37 @@
+{
+  "note": "全部指标为模拟/自测数据；验证方式=运行 eval_run.py 逐字段比对6份模拟单据",
+  "sample_size": 6,
+  "v1": {
+    "field_accuracy": 0.878,
+    "status_accuracy": 0.3333,
+    "auto_pass_rate": 1.0,
+    "review_rate": 0.0,
+    "adoption_rate": null,
+    "writeback_count": 6,
+    "wrong_writeback_rate": 0.1667,
+    "unsafe_writeback_rate": 0.6667,
+    "engine_avg_ms": 5.21,
+    "engine_p95_ms": 5.936,
+    "simulated_avg_end_to_end_sec": 0.01
+  },
+  "v2": {
+    "field_accuracy": 1.0,
+    "status_accuracy": 1.0,
+    "auto_pass_rate": 0.3333,
+    "review_rate": 0.6667,
+    "adoption_rate": 1.0,
+    "writeback_count": 3,
+    "wrong_writeback_rate": 0.0,
+    "unsafe_writeback_rate": 0.0,
+    "engine_avg_ms": 2.716,
+    "engine_p95_ms": 4.778,
+    "simulated_avg_end_to_end_sec": 17.67
+  },
+  "delta": {
+    "field_accuracy": 0.122,
+    "status_accuracy": 0.6667,
+    "wrong_writeback_rate": -0.1667,
+    "unsafe_writeback_rate": -0.6667,
+    "review_rate": 0.6667
+  }
+}

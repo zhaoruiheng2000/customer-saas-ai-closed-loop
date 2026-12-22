@@ -1,0 +1,18 @@
+stateDiagram-v2
+    [*] --> RECEIVED
+    RECEIVED --> PARSING: 输入单据
+    PARSING --> A_AUTO: 必填≥0.90 且校验通过
+    PARSING --> B_REVIEW: 0.70–0.89 或软告警
+    PARSING --> C_MANUAL: <0.70 / 缺失 / 硬失败
+    PARSING --> FAILED: 解析异常
+    A_AUTO --> WRITEBACK: 生成JSON
+    B_REVIEW --> HUMAN_CONFIRMED: 逐字段确认
+    B_REVIEW --> C_MANUAL: 放弃或超时
+    HUMAN_CONFIRMED --> WRITEBACK: 确认后放行
+    WRITEBACK --> DONE: 新单写入
+    WRITEBACK --> DUPLICATE: 幂等命中
+    C_MANUAL --> MANUAL_ENTRY
+    FAILED --> MANUAL_ENTRY
+    MANUAL_ENTRY --> DONE: 人工录入并回写
+    DUPLICATE --> DONE: 提示已存在
+    DONE --> [*]

@@ -1,0 +1,40 @@
+[
+  {
+    "id": "QUOTE001",
+    "scene": "备选场景-智能报价",
+    "request": {
+      "customer": "星城科技有限公司",
+      "items": [
+        {
+          "sku": "水泥 P.O42.5",
+          "qty": 20
+        },
+        {
+          "sku": "中砂",
+          "qty": 30
+        }
+      ],
+      "target_margin": 0.18
+    },
+    "expected_quote": 12680.0
+  },
+  {
+    "id": "QUOTE002",
+    "scene": "备选场景-智能报价",
+    "request": {
+      "customer": "广州宏达五金有限公司",
+      "items": [
+        {
+          "sku": "螺栓 M8",
+          "qty": 500
+        },
+        {
+          "sku": "螺母 M8",
+          "qty": 500
+        }
+      ],
+      "target_margin": 0.15
+    },
+    "expected_quote": 700.0
+  }
+]

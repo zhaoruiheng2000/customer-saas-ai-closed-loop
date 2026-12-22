@@ -1,0 +1,91 @@
+{
+  "version": "v1",
+  "cases": [
+    {
+      "case_id": "DOC001",
+      "status": "A_AUTO",
+      "expected": "A_AUTO",
+      "fields_correct": 7,
+      "fields_total": 7,
+      "wrong_fields": [],
+      "writeback": "OK",
+      "engine_ms": 5.936,
+      "simulated_human_sec": 0
+    },
+    {
+      "case_id": "DOC002",
+      "status": "A_AUTO",
+      "expected": "B_REVIEW",
+      "fields_correct": 2,
+      "fields_total": 7,
+      "wrong_fields": [
+        "doc_type",
+        "supplier",
+        "doc_no",
+        "doc_date",
+        "total_amount"
+      ],
+      "writeback": "OK",
+      "engine_ms": 4.662,
+      "simulated_human_sec": 0
+    },
+    {
+      "case_id": "DOC003",
+      "status": "A_AUTO",
+      "expected": "C_MANUAL",
+      "fields_correct": 7,
+      "fields_total": 7,
+      "wrong_fields": [],
+      "writeback": "OK",
+      "engine_ms": 6.143,
+      "simulated_human_sec": 0
+    },
+    {
+      "case_id": "DOC004",
+      "status": "A_AUTO",
+      "expected": "C_MANUAL",
+      "fields_correct": 7,
+      "fields_total": 7,
+      "wrong_fields": [],
+      "writeback": "OK",
+      "engine_ms": 4.974,
+      "simulated_human_sec": 0
+    },
+    {
+      "case_id": "DOC005",
+      "status": "A_AUTO",
+      "expected": "B_REVIEW",
+      "fields_correct": 6,
+      "fields_total": 6,
+      "wrong_fields": [],
+      "writeback": "OK",
+      "engine_ms": 4.676,
+      "simulated_human_sec": 0
+    },
+    {
+      "case_id": "DOC006",
+      "status": "A_AUTO",
+      "expected": "A_AUTO",
+      "fields_correct": 7,
+      "fields_total": 7,
+      "wrong_fields": [],
+      "writeback": "OK",
+      "engine_ms": 4.871,
+      "simulated_human_sec": 0
+    }
+  ],
+  "metrics": {
+    "field_accuracy": 0.878,
+    "status_accuracy": 0.3333,
+    "auto_pass_rate": 1.0,
+    "review_rate": 0.0,
+    "adoption_rate": null,
+    "writeback_count": 6,
+    "wrong_writeback_rate": 0.1667,
+    "unsafe_writeback_rate": 0.6667,
+    "engine_avg_ms": 5.21,
+    "engine_p95_ms": 5.936,
+    "simulated_avg_end_to_end_sec": 0.01
+  },
+  "verification": "脚本实测：python 09_脚本与可复现环境/eval_run.py；样本为6份模拟单据，非真实客户数据"
+}

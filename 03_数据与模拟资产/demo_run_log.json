@@ -1,0 +1,132 @@
+{
+  "note": "模拟/自测闭环运行日志，非真实业务数据",
+  "cases": [
+    {
+      "doc_id": "DOC001",
+      "status": "A_AUTO",
+      "overall_confidence": 0.9543,
+      "low_confidence_fields": [],
+      "checks": [],
+      "writeback_without_confirmation": {
+        "ok": true,
+        "doc_key": "0bc0463f4971d8b5",
+        "amount": 12680.0,
+        "created_at": "2026-12-22T21:56:18"
+      },
+      "writeback_final": {
+        "ok": true,
+        "doc_key": "0bc0463f4971d8b5",
+        "amount": 12680.0,
+        "created_at": "2026-12-22T21:56:18"
+      }
+    },
+    {
+      "doc_id": "DOC002",
+      "status": "B_REVIEW",
+      "overall_confidence": 0.8771,
+      "low_confidence_fields": [
+        "doc_no",
+        "doc_date",
+        "total_amount"
+      ],
+      "checks": [],
+      "writeback_without_confirmation": {
+        "ok": false,
+        "reason": "HITL_REQUIRED",
+        "message": "B级必须人工复核确认后回写"
+      },
+      "writeback_final": {
+        "ok": true,
+        "doc_key": "ed99d00e757e9fcd",
+        "amount": 13450.0,
+        "created_at": "2026-12-22T21:56:18"
+      }
+    },
+    {
+      "doc_id": "DOC003",
+      "status": "C_MANUAL",
+      "overall_confidence": 0.9543,
+      "low_confidence_fields": [],
+      "checks": [
+        "AMOUNT_MISMATCH"
+      ],
+      "writeback_without_confirmation": {
+        "ok": false,
+        "reason": "C_MANUAL_BLOCK",
+        "message": "C级整单人工处理，禁止回写"
+      },
+      "writeback_final": {
+        "ok": false,
+        "reason": "C_MANUAL_BLOCK",
+        "message": "C级整单人工处理，禁止回写"
+      }
+    },
+    {
+      "doc_id": "DOC004",
+      "status": "C_MANUAL",
+      "overall_confidence": 0.8157,
+      "low_confidence_fields": [
+        "doc_no",
+        "payment_terms"
+      ],
+      "checks": [],
+      "writeback_without_confirmation": {
+        "ok": false,
+        "reason": "C_MANUAL_BLOCK",
+        "message": "C级整单人工处理，禁止回写"
+      },
+      "writeback_final": {
+        "ok": false,
+        "reason": "C_MANUAL_BLOCK",
+        "message": "C级整单人工处理，禁止回写"
+      }
+    },
+    {
+      "doc_id": "DOC005",
+      "status": "B_REVIEW",
+      "overall_confidence": 0.955,
+      "low_confidence_fields": [
+        "tax_rate",
+        "payment_terms"
+      ],
+      "checks": [
+        "FUTURE_DATE"
+      ],
+      "writeback_without_confirmation": {
+        "ok": false,
+        "reason": "HITL_REQUIRED",
+        "message": "B级必须人工复核确认后回写"
+      },
+      "writeback_final": {
+        "ok": true,
+        "doc_key": "cee77ad5edb325ec",
+        "amount": 1240.0,
+        "created_at": "2026-12-22T21:56:18"
+      }
+    },
+    {
+      "doc_id": "DOC006",
+      "status": "A_AUTO",
+      "overall_confidence": 0.9543,
+      "low_confidence_fields": [],
+      "checks": [],
+      "writeback_without_confirmation": {
+        "ok": false,
+        "reason": "DUPLICATE",
+        "message": "同供应商+单号已回写，幂等拦截",
+        "doc_key": "0bc0463f4971d8b5"
+      },
+      "writeback_final": {
+        "ok": false,
+        "reason": "DUPLICATE",
+        "message": "同供应商+单号已回写，幂等拦截",
+        "doc_key": "0bc0463f4971d8b5"
+      }
+    }
+  ],
+  "summary": {
+    "documents": 3,
+    "writebacks": 3,
+    "audit": 3
+  }
+}

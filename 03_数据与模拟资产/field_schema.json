@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0",
+  "scene": "非标单据解析→人工复核→结构化输出→回写Mock ERP",
+  "fields": [
+    {
+      "key": "doc_type",
+      "label": "单据类型",
+      "type": "enum",
+      "values": [
+        "对账单",
+        "送货单"
+      ],
+      "required": true
+    },
+    {
+      "key": "supplier",
+      "label": "供应商",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "doc_no",
+      "label": "单号",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "doc_date",
+      "label": "单据日期",
+      "type": "date(YYYY-MM-DD)",
+      "required": true
+    },
+    {
+      "key": "total_amount",
+      "label": "合计金额",
+      "type": "decimal(2)",
+      "required": true
+    },
+    {
+      "key": "tax_rate",
+      "label": "税率",
+      "type": "decimal",
+      "required_when": "doc_type=对账单"
+    },
+    {
+      "key": "payment_terms",
+      "label": "付款条件",
+      "type": "string",
+      "required": false
+    },
+    {
+      "key": "line_items",
+      "label": "明细行",
+      "type": "array<object>",
+      "required": true,
+      "item_fields": [
+        "name",
+        "qty",
+        "unit",
+        "unit_price",
+        "amount"
+      ]
+    }
+  ],
+  "confidence_levels": {
+    "A_AUTO": "所有必填字段>=0.90且交叉校验通过：自动通过，可直接回写",
+    "B_REVIEW": "任一必填字段0.70-0.89或存在告警：字段级人工复核，确认后回写",
+    "C_MANUAL": "任一必填字段<0.70/缺失或交叉校验硬失败：整单人工处理，禁止回写"
+  },
+  "hard_checks": [
+    "必填字段非空",
+    "明细合计=合计金额(容差0.01)"
+  ],
+  "soft_checks": [
+    "日期不得晚于今天",
+    "供应商必须在目录内",
+    "税率格式合法"
+  ]
+}
